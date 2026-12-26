@@ -537,7 +537,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
             <PostMenu showPostMenu={showPostMenu} setShowPostMenu={setShowPostMenu} copyURL={copyURL} />
 
             {/* Comments Overlay Drawer */}
-            <div className="fixed inset-0 z-50 flex justify-center items-end pointer-events-none">
+            <div className="fixed inset-0 z-50 flex justify-center items-end pointer-events-none md:pl-[72px] xl:pl-[244px]">
                 <div
                     className={`absolute inset-0 bg-black transition-opacity duration-300 ${
                     showComments ? "opacity-50 pointer-events-auto" : "opacity-0"

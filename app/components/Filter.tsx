@@ -30,7 +30,7 @@ const Filter = () => {
   };
 
   return (
-    <div className="px-5 pt-4 flex gap-2">
+    <div className="px-5 md:px-0 pt-4 flex gap-2 md:justify-center">
       {options.map(({ value, label }) => {
         const isActive = currentSex === value;
         return (

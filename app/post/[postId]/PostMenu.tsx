@@ -40,7 +40,7 @@ const PostMenu = ({showPostMenu, setShowPostMenu, copyURL} : PostMenuProps) => {
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex justify-center items-end pointer-events-none">
+        <div className="fixed inset-0 z-50 flex justify-center items-end pointer-events-none md:pl-[72px] xl:pl-[244px]">
             <div
                 className={`absolute inset-0 bg-black transition-opacity duration-300 ${
                 showPostMenu ? "opacity-50 pointer-events-auto" : "opacity-0"

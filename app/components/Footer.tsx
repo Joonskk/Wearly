@@ -2,22 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, House, Search, UserRound } from "lucide-react";
-
-const menuItems = [
-    { href: "/home", label: "Home", icon: House, match: (p: string) => p === "/" || p.startsWith("/home") },
-    { href: "/search", label: "Search", icon: Search, match: (p: string) => p.startsWith("/search") },
-    { href: "/bookmarkTab/bookmark", label: "Saved", icon: Bookmark, match: (p: string) => p.startsWith("/bookmarkTab") },
-    { href: "/mypage", label: "Profile", icon: UserRound, match: (p: string) => p.startsWith("/mypage") },
-];
+import { navItems } from "@/app/components/navItems";
 
 const Footer = () => {
     const pathname = usePathname();
 
     return (
-        <div className="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur z-40">
-            <div className="max-w-[750px] mx-auto flex justify-around border-t border-x border-line">
-                {menuItems.map(({ href, label, icon: Icon, match }) => {
+        <div className="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur z-40 md:hidden">
+            <div className="flex justify-around border-t border-line">
+                {navItems.map(({ href, label, icon: Icon, match }) => {
                     const isActive = match(pathname);
                     return (
                         <Link

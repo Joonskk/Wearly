@@ -51,11 +51,9 @@ export default function InfiniteFeed({ initialPosts, initialCursor, query }: Pro
 
     return (
         <div>
-            <div className="flex flex-wrap mt-4">
+            <div className="grid grid-cols-3 gap-1 mt-4">
                 {posts.map((post, index) => (
-                    <div key={post._id} className="w-1/2 md:w-1/3">
-                        <StyleCard postImageURL={post.imageUrl} postID={post._id} priority={index === 0} />
-                    </div>
+                    <StyleCard key={post._id} postImageURL={post.imageUrl} postID={post._id} priority={index < 3} />
                 ))}
             </div>
             {cursor && <div ref={sentinelRef} className="h-10" />}
