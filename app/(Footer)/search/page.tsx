@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { Search, X, SlidersHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
+import StyleCard from "@/app/components/StyleCard";
 import {
   ALLOWED_STYLES,
   ALLOWED_ITEMS,
@@ -13,25 +13,69 @@ import {
 
 interface Post {
   _id: string;
-  userEmail: string;
-  authorName?: string;
-  description: string;
   images: Array<{ url: string } | string>;
-  styles: string[];
-  items: string[];
-  season: string;
-  gender: string;
-  colors: string[];
-  likesCount?: number;
+}
+
+// Swatch colors for the color filter. Keys match ALLOWED_COLORS.
+const SWATCH: Record<string, string> = {
+  black: "#111111",
+  white: "#ffffff",
+  "off-white": "#f4f1e8",
+  gray: "#9ca3af",
+  charcoal: "#374151",
+  beige: "#e8d9bf",
+  khaki: "#c3b091",
+  brown: "#7b4a2a",
+  navy: "#1e2a4a",
+  "light-blue": "#a5c8e8",
+  "denim-blue": "#4a6d94",
+  "olive-green": "#6b7240",
+  "sage-green": "#a3b18a",
+  burgundy: "#7a1f35",
+  red: "#d43c3c",
+  pink: "#f2a7c0",
+  cream: "#f5ecd5",
+  camel: "#c19a6b",
+  yellow: "#f2d14b",
+  multicolor: "conic-gradient(#f87171, #facc15, #4ade80, #60a5fa, #c084fc, #f87171)",
+};
+
+const GENDER_LABEL: Record<string, string> = { menswear: "Men", womenswear: "Women" };
+
+const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function Pill({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`h-8 shrink-0 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-sm font-medium transition whitespace-nowrap cursor-pointer ${
+        active ? "bg-ink text-white" : "bg-surface text-ink hover:bg-line"
+      }`}
+    >
+      {children}
+    </button>
+  );
 }
 
 export default function SearchPage() {
+  const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedSeason, setSelectedSeason] = useState<string>("");
   const [selectedGender, setSelectedGender] = useState<string>("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
@@ -39,7 +83,15 @@ export default function SearchPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Fetch search results from API
+  // Wait until the user stops typing before searching.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setPage(1);
+      setQuery(input.trim());
+    }, 300);
+    return () => clearTimeout(t);
+  }, [input]);
+
   const fetchSearchResults = useCallback(async () => {
     setLoading(true);
     try {
@@ -73,9 +125,9 @@ export default function SearchPage() {
     fetchSearchResults();
   }, [fetchSearchResults]);
 
-  const handleFilterChange = (setter: (val: string) => void, value: string) => {
+  const toggleSingle = (current: string, setter: (v: string) => void, val: string) => {
     setPage(1);
-    setter(value);
+    setter(current === val ? "" : val);
   };
 
   const toggleArrayFilter = (
@@ -84,14 +136,22 @@ export default function SearchPage() {
     val: string
   ) => {
     setPage(1);
-    if (currentList.includes(val)) {
-      setter(currentList.filter((item) => item !== val));
-    } else {
-      setter([...currentList, val]);
-    }
+    setter(
+      currentList.includes(val)
+        ? currentList.filter((item) => item !== val)
+        : [...currentList, val]
+    );
   };
 
+  const filterCount =
+    selectedItems.length +
+    selectedColors.length +
+    (selectedSeason ? 1 : 0) +
+    (selectedGender ? 1 : 0);
+  const anyActive = filterCount > 0 || selectedStyles.length > 0 || query !== "";
+
   const clearAllFilters = () => {
+    setInput("");
     setQuery("");
     setSelectedStyles([]);
     setSelectedItems([]);
@@ -102,235 +162,170 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 pb-25">
-      {/* 1. Universal Search Input */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-4">Discover Outfits</h1>
-        <div className="relative">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => handleFilterChange(setQuery, e.target.value)}
-            placeholder="Search by author, item (e.g. jacket), color (e.g. black), or description..."
-            className="w-full px-4 py-3 pl-11 rounded-xl border border-gray-200 dark:border-zinc-300 bg-white dark:bg-zinc-200/50 focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition"
-          />
-          <svg
-            className="w-5 h-5 absolute left-4 top-3.5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-      </div>
-
-      {/* 2. Multi-Filter Controls Toolbar */}
-      <div className="space-y-4 mb-8 bg-gray-50 dark:bg-zinc-200/50 p-4 rounded-xl border border-gray-200 dark:border-zinc-300">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold uppercase tracking-wider text-gray-500">
-            Filters
-          </span>
+    <div className="px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12">
+      {/* Search bar */}
+      <div className="relative">
+        <Search className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle pointer-events-none" />
+        <input
+          type="search"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Search"
+          aria-label="Search outfits by author, item, color or caption"
+          className="w-full h-10 pl-10 pr-10 rounded-lg bg-surface text-[15px] placeholder:text-subtle focus:outline-none focus:ring-1 focus:ring-line [&::-webkit-search-cancel-button]:hidden"
+        />
+        {input && (
           <button
-            onClick={clearAllFilters}
-            className="text-xs text-red-500 hover:underline font-medium"
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setInput("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-subtle text-white flex items-center justify-center cursor-pointer"
           >
-            Clear All
+            <X className="w-3 h-3" strokeWidth={3} />
           </button>
-        </div>
-
-        {/* Dropdowns for Season & Gender */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <select
-            value={selectedSeason}
-            onChange={(e) => handleFilterChange(setSelectedSeason, e.target.value)}
-            className="p-2.5 text-sm rounded-lg border border-gray-200 dark:border-zinc-300 bg-white dark:bg-zinc-200"
-          >
-            <option value="">All Seasons</option>
-            {ALLOWED_SEASONS.map((s) => (
-              <option key={s} value={s}>
-                {s.toUpperCase()}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={selectedGender}
-            onChange={(e) => handleFilterChange(setSelectedGender, e.target.value)}
-            className="p-2.5 text-sm rounded-lg border border-zinc-300 bg-zinc-200"
-          >
-            <option value="">All Genders</option>
-            {ALLOWED_GENDERS.map((g) => (
-              <option key={g} value={g}>
-                {g.toUpperCase()}
-              </option>
-            ))}
-          </select>
-
-          {/* Style Tag Chips */}
-          <div className="col-span-2 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            <span className="text-xs text-gray-500 whitespace-nowrap">Styles:</span>
-            {ALLOWED_STYLES.slice(0, 20).map((style) => (
-              <button
-                key={style}
-                onClick={() =>
-                  toggleArrayFilter(selectedStyles, setSelectedStyles, style)
-                }
-                className={`px-3 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap ${
-                  selectedStyles.includes(style)
-                    ? "bg-zinc-200 border-zinc-300 text-black"
-                    : "bg-white border-gray-200 text-gray-600 hover:border-gray-400"
-                }`}
-              >
-                #{style}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Quick Item Chips */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-gray-200 dark:border-zinc-800">
-          <span className="text-xs text-gray-500 mr-1">Items:</span>
-          {ALLOWED_ITEMS.map((item) => (
-            <button
-              key={item}
-              onClick={() =>
-                toggleArrayFilter(selectedItems, setSelectedItems, item)
-              }
-              className={`px-2.5 py-0.5 rounded-md text-xs transition capitalize ${
-                selectedItems.includes(item)
-                    ? "bg-zinc-200 border-zinc-300 text-black"
-                    : "bg-white border-gray-200 text-gray-600 hover:border-gray-400"
-                }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
-        {/* Quick Color Chips */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-gray-200 dark:border-zinc-800">
-          <span className="text-xs text-gray-500 mr-1">Colors:</span>
-          {ALLOWED_COLORS.map((color) => (
-            <button
-              key={color}
-              onClick={() =>
-                toggleArrayFilter(selectedColors, setSelectedColors, color)
-              }
-              className={`px-2.5 py-0.5 rounded-md text-xs transition capitalize ${
-                selectedColors.includes(color)
-                    ? "bg-zinc-200 border-zinc-300 text-black"
-                    : "bg-white border-gray-200 text-gray-600 hover:border-gray-400"
-                }`}
-            >
-              {color}
-            </button>
-          ))}
-        </div>
+        )}
       </div>
 
-      {/* 3. Results Counter */}
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-gray-500">
-          Showing <span className="font-semibold text-black">{totalCount}</span> outfits
+      {/* Filters button + style pills */}
+      <div className="mt-3 -mx-4 px-4 md:mx-0 md:px-0 flex gap-2 overflow-x-auto scrollbar-none">
+        <Pill active={filtersOpen || filterCount > 0} onClick={() => setFiltersOpen((o) => !o)}>
+          <SlidersHorizontal className="w-4 h-4" />
+          Filters
+          {filterCount > 0 && (
+            <span className="ml-0.5 min-w-5 h-5 px-1 rounded-full bg-white text-ink text-xs flex items-center justify-center">
+              {filterCount}
+            </span>
+          )}
+        </Pill>
+        {ALLOWED_STYLES.map((style) => (
+          <Pill
+            key={style}
+            active={selectedStyles.includes(style)}
+            onClick={() => toggleArrayFilter(selectedStyles, setSelectedStyles, style)}
+          >
+            {style === "y2k" ? "Y2K" : label(style)}
+          </Pill>
+        ))}
+      </div>
+
+      {/* Expanded filters */}
+      {filtersOpen && (
+        <div className="mt-3 rounded-xl border border-line p-4 space-y-4">
+          <section>
+            <h2 className="text-xs font-semibold text-muted mb-2">Gender</h2>
+            <div className="flex flex-wrap gap-2">
+              {ALLOWED_GENDERS.map((g) => (
+                <Pill key={g} active={selectedGender === g} onClick={() => toggleSingle(selectedGender, setSelectedGender, g)}>
+                  {GENDER_LABEL[g] ?? label(g)}
+                </Pill>
+              ))}
+            </div>
+          </section>
+          <section>
+            <h2 className="text-xs font-semibold text-muted mb-2">Season</h2>
+            <div className="flex flex-wrap gap-2">
+              {ALLOWED_SEASONS.map((s) => (
+                <Pill key={s} active={selectedSeason === s} onClick={() => toggleSingle(selectedSeason, setSelectedSeason, s)}>
+                  {label(s)}
+                </Pill>
+              ))}
+            </div>
+          </section>
+          <section>
+            <h2 className="text-xs font-semibold text-muted mb-2">Items</h2>
+            <div className="flex flex-wrap gap-2">
+              {ALLOWED_ITEMS.map((item) => (
+                <Pill
+                  key={item}
+                  active={selectedItems.includes(item)}
+                  onClick={() => toggleArrayFilter(selectedItems, setSelectedItems, item)}
+                >
+                  {label(item)}
+                </Pill>
+              ))}
+            </div>
+          </section>
+          <section>
+            <h2 className="text-xs font-semibold text-muted mb-2">Colors</h2>
+            <div className="flex flex-wrap gap-2">
+              {ALLOWED_COLORS.map((color) => (
+                <Pill
+                  key={color}
+                  active={selectedColors.includes(color)}
+                  onClick={() => toggleArrayFilter(selectedColors, setSelectedColors, color)}
+                >
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-black/10"
+                    style={{ background: SWATCH[color] ?? "#ccc" }}
+                  />
+                  {label(color.replace(/-/g, " "))}
+                </Pill>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Result count */}
+      <div className="mt-5 mb-3 flex items-center justify-between text-sm">
+        <p className="text-muted">
+          {loading ? "Searching..." : `${totalCount} ${totalCount === 1 ? "post" : "posts"}`}
         </p>
+        {anyActive && (
+          <button onClick={clearAllFilters} className="font-semibold text-sky-500 hover:text-sky-700 cursor-pointer">
+            Clear all
+          </button>
+        )}
       </div>
 
-      {/* 4. Outfit Card Grid */}
-      {loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {[...Array(8)].map((_, i) => (
-            <div
-              key={i}
-              className="aspect-[3/4] bg-gray-200 dark:bg-zinc-800 rounded-xl animate-pulse"
-            />
+      {/* Results grid */}
+      {loading && posts.length === 0 ? (
+        <div className="grid grid-cols-3 gap-1">
+          {[...Array(9)].map((_, i) => (
+            <div key={i} className="aspect-[3/4] bg-surface animate-pulse" />
           ))}
         </div>
       ) : posts.length === 0 ? (
-        <div className="text-center py-20 bg-gray-50 dark:bg-zinc-900/40 rounded-2xl">
-          <p className="text-gray-500 text-lg">No outfits match your search criteria.</p>
-          <button
-            onClick={clearAllFilters}
-            className="mt-4 px-4 py-2 bg-black text-white dark:bg-white dark:text-black rounded-lg text-sm font-medium"
-          >
-            Reset Filters
-          </button>
+        <div className="text-center py-20">
+          <Search className="w-10 h-10 mx-auto text-subtle" strokeWidth={1.5} />
+          <p className="mt-3 font-semibold">No results found</p>
+          <p className="mt-1 text-sm text-muted">Try another keyword or remove some filters.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {posts.map((post) => {
+        <div className={`grid grid-cols-3 gap-1 transition-opacity ${loading ? "opacity-60" : ""}`}>
+          {posts.map((post, i) => {
             const imageUrl =
-              typeof post.images[0] === "string"
-                ? post.images[0]
-                : post.images[0]?.url;
-
-            return (
-              <Link
-                key={post._id}
-                href={`/post/${post._id}`}
-                className="group relative rounded-xl overflow-hidden bg-gray-100 dark:bg-zinc-900 aspect-[3/4] border border-gray-200 dark:border-zinc-800"
-              >
-                {imageUrl && (
-                  <Image
-                    src={imageUrl}
-                    alt={post.description || "Outfit post"}
-                    fill
-                    className="object-cover group-hover:scale-105 transition duration-300"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-200 p-3 flex flex-col justify-end text-white">
-                  <p className="text-xs font-semibold mb-0.5">
-                    {post.authorName || "Anonymous"}
-                  </p>
-                  <div className="flex flex-wrap gap-1 mb-1">
-                    {post.season && (
-                      <span className="text-[10px] bg-white/20 backdrop-blur-md px-1.5 py-0.5 rounded uppercase">
-                        {post.season}
-                      </span>
-                    )}
-                    {post.styles?.slice(0, 2).map((s) => (
-                      <span
-                        key={s}
-                        className="text-[10px] bg-white/20 backdrop-blur-md px-1.5 py-0.5 rounded"
-                      >
-                        #{s}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-xs line-clamp-1 opacity-90">
-                    {post.description || "View Outfit"}
-                  </p>
-                </div>
-              </Link>
+              typeof post.images[0] === "string" ? post.images[0] : post.images[0]?.url;
+            return imageUrl ? (
+              <StyleCard key={post._id} postID={post._id} postImageURL={imageUrl} priority={i < 3} />
+            ) : (
+              <div key={post._id} className="aspect-[3/4] bg-surface" />
             );
           })}
         </div>
       )}
 
-      {/* 5. Pagination */}
+      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-center items-center gap-4 mt-8">
+        <div className="flex justify-center items-center gap-3 mt-8">
           <button
             disabled={page === 1}
+            aria-label="Previous page"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-4 py-2 border rounded-lg text-sm disabled:opacity-40"
+            className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-line disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
-            Previous
+            <ChevronLeft className="w-5 h-5" />
           </button>
-          <span className="text-sm font-medium">
-            Page {page} of {totalPages}
+          <span className="text-sm text-muted">
+            {page} / {totalPages}
           </span>
           <button
             disabled={page === totalPages}
+            aria-label="Next page"
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="px-4 py-2 border rounded-lg text-sm disabled:opacity-40"
+            className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-line disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
-            Next
+            <ChevronRight className="w-5 h-5" />
           </button>
         </div>
       )}
