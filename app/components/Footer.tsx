@@ -2,45 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Image from "next/image";
+import { Bookmark, House, Search, UserRound } from "lucide-react";
+
+const menuItems = [
+    { href: "/home", label: "Home", icon: House, match: (p: string) => p === "/" || p.startsWith("/home") },
+    { href: "/search", label: "Search", icon: Search, match: (p: string) => p.startsWith("/search") },
+    { href: "/bookmarkTab/bookmark", label: "Saved", icon: Bookmark, match: (p: string) => p.startsWith("/bookmarkTab") },
+    { href: "/mypage", label: "Profile", icon: UserRound, match: (p: string) => p.startsWith("/mypage") },
+];
 
 const Footer = () => {
     const pathname = usePathname();
 
-    const menuItems = [
-        { href: "/home", home: true, label: "홈", icon: "/icons/Home.png", selectedIcon: "/icons/Home-Selected.png", key: 1},
-        { href: "/search", label: "검색", icon: "/icons/Search.png", selectedIcon: "/icons/Search-Selected.png", key: 2},
-        { href: "/bookmarkTab/bookmark", bookmark: true, label: "북마크", icon: "/icons/Bookmark.png", selectedIcon: "/icons/Bookmark-Selected.png", key: 3},
-        { href: "/mypage", label: "MY", icon: "/icons/MyPage.png", selectedIcon: "/icons/MyPage-Selected.png", key: 4}
-    ]
-
     return (
-        <div className="fixed bottom-0 left-0 w-full bg-white ">
-            <div className="max-w-[750px] mx-auto flex justify-around border-t border-t-gray-200 border-x border-x-gray-200">
-            {menuItems.map((item) => {
-                const isActive = item.home
-                ? pathname === "/" || pathname.startsWith("/home")
-                : item.bookmark
-                  ? pathname.startsWith("/bookmarkTab")
-                  : pathname.startsWith(item.href);
-
-                return (
-                    isActive ?
-                    <Link href={item.href} className="w-1/4 h-[60px] flex items-center justify-center" key={item.key}>
-                        <div className="flex flex-col items-center">
-                            <Image src={item.selectedIcon} width={18} height={18} alt="Selected Footer Icons" />
-                            <p className="mt-1 text-[11px] font-bold">{item.label}</p>
-                        </div>
-                    </Link>
-                        :
-                    <Link href={item.href} className="w-1/4 h-[60px] flex items-center justify-center" key={item.key}>    
-                        <div className="flex flex-col items-center">
-                            <Image src={item.icon} width={18} height={18} alt="Unselected Footer Icons" />
-                            <p className="mt-1 text-[11px]">{item.label}</p>
-                        </div>
-                    </Link>
-                )
-            })}
+        <div className="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur z-40">
+            <div className="max-w-[750px] mx-auto flex justify-around border-t border-x border-line">
+                {menuItems.map(({ href, label, icon: Icon, match }) => {
+                    const isActive = match(pathname);
+                    return (
+                        <Link
+                            href={href}
+                            key={href}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`w-1/4 h-[60px] flex flex-col items-center justify-center gap-1 transition-colors ${isActive ? "text-ink" : "text-subtle hover:text-muted"}`}
+                        >
+                            <Icon size={20} strokeWidth={isActive ? 2.4 : 1.8} />
+                            <span className={`text-[11px] ${isActive ? "font-semibold" : ""}`}>{label}</span>
+                        </Link>
+                    )
+                })}
             </div>
         </div>
     )

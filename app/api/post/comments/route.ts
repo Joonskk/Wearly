@@ -36,8 +36,8 @@ export async function POST(req: Request){
 
         return NextResponse.json({ success: true, comment: newComment });
     } catch(err) {
-        console.error('DB 저장 중 에러:', err)
-        return NextResponse.json({ error: 'DB 저장 오류' }, { status: 500 })
+        console.error('Error saving to DB:', err)
+        return NextResponse.json({ error: 'Failed to save' }, { status: 500 })
     }
 }
 

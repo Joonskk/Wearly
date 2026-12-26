@@ -94,14 +94,14 @@ const EditPage = () => {
       await refetchUserData();
       router.push('/mypage');
     } else {
-      alert('업데이트 실패!');
+      alert('Update failed.');
       setIsSubmitting(false);
     }
   };
 
   return (
     <div className="p-4">
-      <h4 className="font-bold text-[20px] mb-[10px]">프로필 편집</h4>
+      <h4 className="font-bold text-[20px] mb-[10px]">Edit profile</h4>
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column' }}>
         <div className="w-full flex justify-center">
           <Image src={preview || "/profile-default.png"} 
@@ -124,21 +124,21 @@ const EditPage = () => {
           name="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="이름"
+          placeholder="Name"
           className="border-l-[2px] border-gray-300 pl-[10px] mb-[5px] focus:outline-none"
         />
         <input
           name="height"
           value={height}
           onChange={(e) => setHeight(e.target.value)}
-          placeholder="키(cm)"
+          placeholder="Height (cm)"
           className="border-l-[2px] border-gray-300 pl-[10px] mb-[5px] focus:outline-none"
         />
         <input
           name="weight"
           value={weight}
           onChange={(e) => setWeight(e.target.value)}
-          placeholder="몸무게(kg)"
+          placeholder="Weight (kg)"
           className="border-l-[2px] border-gray-300 pl-[10px] mb-[5px] focus:outline-none"
         />
         <div className="w-full flex justify-center">
@@ -149,7 +149,7 @@ const EditPage = () => {
             ${isChanged ? "bg-black" : "bg-gray-300"}
             ${isSubmitting ? "bg-gray-400 cursor-not-allowed" : "bg-black"}`}
           >
-            {isSubmitting ? "제출중..." : "제출"}
+            {isSubmitting ? "Saving..." : "Save"}
           </button>
         </div>
       </form>

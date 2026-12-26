@@ -164,7 +164,7 @@ export default function SearchPage() {
             onChange={(e) => handleFilterChange(setSelectedGender, e.target.value)}
             className="p-2.5 text-sm rounded-lg border border-zinc-300 bg-zinc-200"
           >
-            <option value="">All Genderes</option>
+            <option value="">All Genders</option>
             {ALLOWED_GENDERS.map((g) => (
               <option key={g} value={g}>
                 {g.toUpperCase()}

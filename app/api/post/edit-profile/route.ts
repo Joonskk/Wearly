@@ -31,7 +31,7 @@ type CommentUpdateFields = {
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) {
-    return NextResponse.json({ error: '인증되지 않은 사용자입니다.' }, { status: 401 });
+    return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
   }
 
   const email = session.user.email;
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   };
 
   if (!name || !height || !weight || !sex) {
-    return NextResponse.json({ error: '모든 정보를 입력해주세요.' }, { status: 400 });
+    return NextResponse.json({ error: 'Please fill in every field.' }, { status: 400 });
   }
 
   try {
@@ -76,12 +76,12 @@ export async function POST(req: Request) {
 
     // Return the created user object directly to the client
     return NextResponse.json({
-      message: '회원가입이 완료되었습니다.',
+      message: 'Sign-up complete.',
       user: { _id: result.insertedId.toString(), ...newUser }
     });
   } catch (error) {
-    console.error('DB 저장 중 에러:', error);
-    return NextResponse.json({ error: 'DB 저장 오류' }, { status: 500 });
+    console.error('Error saving to DB:', error);
+    return NextResponse.json({ error: 'Failed to save' }, { status: 500 });
   }
 }
 
@@ -89,14 +89,14 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) {
-    return NextResponse.json({ error: '인증되지 않은 사용자입니다.' }, { status: 401 });
+    return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
   }
 
   const email = session.user.email;
   const { name, height, weight, profileImage } = await req.json();
 
   if (!name || !height || !weight) {
-    return NextResponse.json({ error: '모든 정보를 입력해주세요.' }, { status: 400 });
+    return NextResponse.json({ error: 'Please fill in every field.' }, { status: 400 });
   }
 
   try {
@@ -104,7 +104,7 @@ export async function PATCH(req: Request) {
 
     const user = await db.collection("users").findOne({ email });
     if (!user) {
-      return NextResponse.json({ message: "유저를 찾을 수 없습니다." }, { status: 404 });
+      return NextResponse.json({ message: "User not found." }, { status: 404 });
     }
 
     if (profileImage && user.profileImage?.public_id) {
@@ -138,12 +138,12 @@ export async function PATCH(req: Request) {
     );
 
     if (result.matchedCount === 0) {
-      return NextResponse.json({ message: '업데이트할 데이터가 없습니다.' }, { status: 404 });
+      return NextResponse.json({ message: 'Nothing to update.' }, { status: 404 });
     }
 
-    return NextResponse.json({ message: '프로필이 성공적으로 업데이트되었습니다.' });
+    return NextResponse.json({ message: 'Profile updated.' });
   } catch (error) {
-    console.error('DB 업데이트 오류:', error);
-    return NextResponse.json({ error: 'DB 업데이트 오류' }, { status: 500 });
+    console.error('Error updating DB:', error);
+    return NextResponse.json({ error: 'Failed to update' }, { status: 500 });
   }
 }

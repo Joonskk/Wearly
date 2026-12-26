@@ -25,7 +25,7 @@ export async function DELETE(req: NextRequest, context: any) {
         // Cloudinary에서 사진 삭제
         const post = await db.collection("posts").findOne({ _id: new ObjectId(postId) });
         if (!post) {
-            return NextResponse.json({ message: "게시물을 찾을 수 없습니다." }, { status: 404 });
+            return NextResponse.json({ message: "Post not found." }, { status: 404 });
         }
 
         if (post.userEmail !== sessionEmail) {
@@ -46,11 +46,11 @@ export async function DELETE(req: NextRequest, context: any) {
         await db.collection("bookmarks").deleteMany({ postId: postId, })
 
         return NextResponse.json(
-            { message: "게시물이 성공적으로 삭제되었습니다." },
+            { message: "Post deleted." },
             { status: 200 }
         );
     } catch (err) {
-        console.error("게시물 삭제 오류:", err);
-        return NextResponse.json({ message: "서버 오류" }, { status: 500 });
+        console.error("Error deleting post:", err);
+        return NextResponse.json({ message: "Server error" }, { status: 500 });
     }
 }

@@ -8,6 +8,7 @@ import Image from "next/image";
 import PostMenu from "./PostMenu";
 import SimilarPosts from "@/app/components/SimilarPosts";
 import { AiStatus } from "@/lib/constants";
+import { ArrowLeft, Bookmark, Ellipsis, EllipsisVertical, Heart, Link2, MessageCircle } from "lucide-react";
 
 type Post = {
     _id: string;
@@ -173,7 +174,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                 setCopied(false);
             }, 2000);
         } catch (err) {
-            console.error("URL 복사 실패", err);
+            console.error("Failed to copy URL", err);
         }
     }
 
@@ -231,8 +232,8 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
             }
             
         } catch(err) {
-            console.error("❌ 오류 발생:", err);
-            alert("업로드 중 오류가 발생했습니다.");
+            console.error("Error:", err);
+            alert("Something went wrong while uploading.");
         }
     }
 
@@ -269,7 +270,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
             }
 
         } catch(err) {
-            console.error('댓글 수정 중 오류 발생:', err);
+            console.error('Error editing comment:', err);
         } finally {
             setIsEditingComment(false);
         }
@@ -315,14 +316,14 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
             });
 
             if (!res.ok) {
-                throw new Error('댓글 삭제 실패');
+                throw new Error('Failed to delete comment');
             }
 
             if (res.ok) {
                 setCommentsList((prev) => prev.filter(c => c._id !== commentId));
             }
         } catch(err) {
-            console.error('댓글 삭제 중 오류 발생:', err);
+            console.error('Error deleting comment:', err);
         } finally {
             router.refresh();
         }
@@ -362,7 +363,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
             setIsFollowed(data.isFollowing);
             refetchUserData();
         } catch(err) {
-            console.error("팔로우 중 오류 발생: ", err)
+            console.error("Error following user: ", err)
         }
     }
 
@@ -419,9 +420,10 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
         <div className="flex flex-col w-full relative mb-[60px]">
             <button 
                 onClick={() => router.back()}
+                aria-label="Go back"
                 className="relative cursor-pointer mt-[20px] mb-[10px] ml-[20px] w-[30px] h-[30px] flex justify-center items-center"
             >
-                <Image src="/icons/BackArrow.png" fill alt="Back Arrow" />
+                <ArrowLeft size={26} />
             </button>
             <div>
                 {/* Author Info */}
@@ -444,15 +446,13 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                     {
                         user?.email === email ?
                         <div className="flex absolute right-4">
-                            <div className="flex justify-center items-center cursor-pointer opacity-60 hover:opacity-100 transition-all duration-150">
-                                <Image 
-                                    src="/icons/Option.png" 
-                                    width={25} 
-                                    height={25} 
-                                    alt="Option Icon" 
-                                    onClick={()=>setShowPostMenu(!showPostMenu)} 
-                                />
-                            </div>
+                            <button
+                                aria-label="Post options"
+                                className="flex justify-center items-center cursor-pointer text-muted hover:text-ink transition-colors"
+                                onClick={()=>setShowPostMenu(!showPostMenu)}
+                            >
+                                <Ellipsis size={24} />
+                            </button>
                         </div>
                         :
                         <button 
@@ -461,7 +461,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                                         font-bold text-[13px] px-[10px] py-[7px] rounded-lg`}
                             onClick={handleFollow}
                         >
-                            {isFollowed ? "팔로잉" :"팔로우"}
+                            {isFollowed ? "Following" : "Follow"}
                         </button>
                     }
                 </div>
@@ -500,18 +500,18 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
 
                 {/* Engagement Bar */}
                 <div className="w-full h-[50px] flex items-center">
-                    <div className="relative w-[25px] h-[25px] ml-[20px] cursor-pointer" onClick={toggleLike} >
-                        <Image src={`/icons/heart-${liked ? "clicked" : "unclicked"}.png`} fill alt="Heart Icon" />
-                    </div>
-                    <div className="relative w-[25px] h-[25px] ml-[25px] cursor-pointer" onClick={toggleComment}>
-                        <Image src="/icons/comment.png" fill sizes="25px" alt="Comment Icon" />
-                    </div>
-                    <div className="relative w-[25px] h-[25px] ml-[25px] cursor-pointer" onClick={copyURL} >
-                        <Image src="/icons/Copy.png" fill alt="Copy Icon" />
-                    </div>
-                    <div className="relative w-[25px] h-[25px] ml-auto mr-[20px] cursor-pointer" onClick={toggleBookmark}>
-                        <Image src={`/icons/bookmark-${bookmarked ? "clicked" : "unclicked"}.png`} fill alt="Bookmark Icon" />
-                    </div>
+                    <button aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} className="ml-[20px] cursor-pointer transition-transform active:scale-90" onClick={toggleLike}>
+                        <Heart size={25} className={liked ? "fill-red-500 text-red-500" : ""} />
+                    </button>
+                    <button aria-label="Comments" className="ml-[22px] cursor-pointer" onClick={toggleComment}>
+                        <MessageCircle size={25} />
+                    </button>
+                    <button aria-label="Copy link" className="ml-[22px] cursor-pointer" onClick={copyURL}>
+                        <Link2 size={25} />
+                    </button>
+                    <button aria-label={bookmarked ? "Remove from saved" : "Save"} aria-pressed={bookmarked} className="ml-auto mr-[20px] cursor-pointer" onClick={toggleBookmark}>
+                        <Bookmark size={25} className={bookmarked ? "fill-ink" : ""} />
+                    </button>
                 </div>
 
                 <div className="ml-[20px] font-bold text-[15px]">
@@ -553,7 +553,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                     } pointer-events-auto`}
                 >
                     <div className="h-[30px] flex items-center font-bold text-[18px] w-[98%] mx-auto mb-4">
-                        <span className="mr-1">댓글</span>
+                        <span className="mr-1">Comments</span>
                         <span className="text-[16px] align-middle leading-none">({commentsList.length})</span>
                     </div>
 
@@ -583,16 +583,16 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                                     </div>
                                     <div className="w-[40px] relative">
                                         { comment.userEmail === email &&
-                                        <Image
-                                            src={"/icons/commentMenu.png"}
-                                            width={15} height={15}
-                                            alt="Comment Menu Icon"
-                                            className={`cursor-pointer hover:opacity-100 ${showCommentMenu[comment._id ?? ""] ? "opacity-100" : "opacity-50"}`} 
+                                        <button
+                                            aria-label="Comment options"
+                                            className={`cursor-pointer hover:opacity-100 ${showCommentMenu[comment._id ?? ""] ? "opacity-100" : "opacity-50"}`}
                                             onClick={() => {
                                                 toggleCommentMenu(comment._id)
                                                 setCommentId(comment._id)
                                             }}
-                                        />
+                                        >
+                                            <EllipsisVertical size={16} />
+                                        </button>
                                         }
                                         { showCommentMenu[comment._id ?? ""] &&
                                         <div className="absolute right-[10px] z-5 w-[45px] h-[60px] flex flex-col justify-center items-center bg-white border border-gray-300 rounded text-[12px]">
@@ -628,7 +628,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                                 rows={1}
                                 required
                                 className="w-full border rounded-md p-2 pr-17 text-sm resize-none h-[36px] min-h-[36px] focus:outline-none"
-                                placeholder="댓글을 남겨주세요."
+                                placeholder="Add a comment..."
                             />
                             {comment ?
                             (

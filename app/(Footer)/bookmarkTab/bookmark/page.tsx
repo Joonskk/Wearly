@@ -48,7 +48,7 @@ export default async function BookmarkPage({ searchParams }: BookmarkPageProps) 
     if (userBookmarks.length === 0) {
         return (
         <div className="p-8 text-center text-gray-500">
-            북마크한 게시물이 없습니다.
+            You haven&apos;t saved any posts yet.
         </div>
         );
     }
@@ -100,7 +100,7 @@ export default async function BookmarkPage({ searchParams }: BookmarkPageProps) 
                 />
                 ) : (
                 <div className="w-full h-48 bg-gray-200 flex items-center justify-center">
-                    이미지 없음
+                    No image
                 </div>
                 )}
             </div>

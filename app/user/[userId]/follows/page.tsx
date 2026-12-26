@@ -3,6 +3,7 @@
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { ArrowLeft } from "lucide-react";
 
 type User = {
     _id: string;
@@ -43,7 +44,7 @@ const Follows = () => {
                     setFollowing(data.following);
                 }
             } catch(err) {
-                console.error('API 호출 오류:', err);
+                console.error('API error:', err);
             }
         }
 
@@ -56,7 +57,7 @@ const Follows = () => {
                 <button 
                 onClick={() => router.back()}
                 className="cursor-pointer mt-[20px] mb-[10px] ml-[20px] w-[30px] h-[30px] z-[1] flex justify-center items-center">
-                    <Image src="/icons/BackArrow.png" width={30} height={30} priority alt="Back Arrow Icon" />
+                    <ArrowLeft size={26} aria-label="Go back" />
                 </button>
                 <div className="absolute w-full flex justify-center items-center h-[30px] mt-[20px]">
                     <h1 className="font-bold">{userName}</h1>
@@ -67,13 +68,13 @@ const Follows = () => {
                 className={`font-bold w-[50%] h-[50px] cursor-pointer ${tab === "followers" ? "border-b-2 text-black" : "text-gray-300"}`}
                 onClick={()=>setTab("followers")}
                 >
-                    팔로워
+                    Followers
                 </button>
                 <button 
                 className={`font-bold w-[50%] h-[50px] cursor-pointer ${tab === "following" ? "border-b-2 text-black" : "text-gray-300"}`}
                 onClick={()=>setTab("following")}
                 >
-                    팔로잉
+                    Following
                 </button>
             </div>
 
@@ -97,7 +98,7 @@ const Follows = () => {
                             </div>
                             <span className="text-sm">{user.name}</span>
                         </div>
-                        <button className="text-sm text-black cursor-pointer">프로필</button>
+                        <button className="text-sm text-black cursor-pointer">Profile</button>
                     </li>
                 ))
                 :
@@ -119,7 +120,7 @@ const Follows = () => {
                             </div>
                             <span className="text-sm">{user.name}</span>
                         </div>
-                        <button className="text-sm text-black cursor-pointer">프로필</button>
+                        <button className="text-sm text-black cursor-pointer">Profile</button>
                     </li>
                 ))
                 }

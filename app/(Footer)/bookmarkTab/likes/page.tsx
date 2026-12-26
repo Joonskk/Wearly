@@ -70,7 +70,7 @@ export default async function LikesPage({ searchParams }: LikesPageProps) {
     if (posts.length === 0) {
         return (
         <div className="p-8 text-center text-gray-500">
-            좋아요를 누른 게시물이 없습니다.
+            You haven&apos;t liked any posts yet.
         </div>
         );
     }
@@ -88,7 +88,7 @@ export default async function LikesPage({ searchParams }: LikesPageProps) {
                 />
                 ) : (
                 <div className="w-full h-48 bg-gray-200 flex items-center justify-center">
-                    이미지 없음
+                    No image
                 </div>
                 )}
             </div>

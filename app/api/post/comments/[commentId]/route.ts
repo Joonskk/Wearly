@@ -25,18 +25,18 @@ export async function DELETE(req: NextRequest, {params} : RouteParams) {
 
     if (result.deletedCount === 0) {
       return NextResponse.json(
-        { message: "삭제할 댓글을 찾을 수 없습니다." },
+        { message: "Comment not found." },
         { status: 404 }
       );
     }
 
     return NextResponse.json(
-      { message: "댓글이 성공적으로 삭제되었습니다." },
+      { message: "Comment deleted." },
       { status: 200 }
     );
   } catch (err) {
-    console.error("댓글 삭제 오류:", err);
-    return NextResponse.json({ message: "서버 오류" }, { status: 500 });
+    console.error("Error deleting comment:", err);
+    return NextResponse.json({ message: "Server error" }, { status: 500 });
   }
 }
 
@@ -61,17 +61,17 @@ export async function PATCH(req: NextRequest, {params} : RouteParams) {
 
     if (result.matchedCount === 0) {
       return NextResponse.json(
-        { message: "수정할 댓글을 찾을 수 없습니다." },
+        { message: "Comment not found." },
         { status: 404 }
       );
     }
 
     return NextResponse.json(
-      { message: "댓글이 성공적으로 수정되었습니다." },
+      { message: "Comment updated." },
       { status: 200 }
     );
   } catch (err) {
-    console.error("댓글 수정 오류:", err);
-    return NextResponse.json({ message: "서버 오류" }, { status: 500 });
+    console.error("Error editing comment:", err);
+    return NextResponse.json({ message: "Server error" }, { status: 500 });
   }
 }

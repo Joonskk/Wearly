@@ -24,16 +24,16 @@ const PostMenu = ({showPostMenu, setShowPostMenu, copyURL} : PostMenuProps) => {
             });
 
             if (!res.ok) {
-                throw new Error('게시물 삭제 실패');
+                throw new Error('Failed to delete post');
             }
 
             if (res.ok){
-                console.log('게시물 삭제 성공');
+                console.log('Post deleted');
                 router.push('/mypage');
             }
 
         } catch(err) {
-            console.error('게시물 삭제 중 오류 발생:', err);
+            console.error('Error deleting post:', err);
         } finally {
             router.refresh();
         }
@@ -59,13 +59,13 @@ const PostMenu = ({showPostMenu, setShowPostMenu, copyURL} : PostMenuProps) => {
                     className="w-full h-[80px] flex justify-center items-center hover:bg-gray-100 cursor-pointer text-[18px] text-black"
                     onClick={()=>{togglePostMenu(); copyURL()}}
                 >
-                    링크 복사
+                    Copy link
                 </div>
                 <div 
                     className="w-full h-[80px] flex justify-center items-center hover:bg-gray-100 cursor-pointer text-[18px] text-red-500"
                     onClick={()=>deletePost()}
                 >
-                    삭제
+                    Delete
                 </div>
             </div>
         </div>
