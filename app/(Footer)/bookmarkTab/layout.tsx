@@ -15,7 +15,7 @@ export default function RootLayout({
   return (
     <div className="relative">
       <BookmarkNavbar />
-      <main className="mt-[88px] mb-[100px]">
+      <main className="mb-[100px] md:mb-10">
         <Suspense fallback={<div className="h-[56px]" />}>
           <Filter />
         </Suspense>

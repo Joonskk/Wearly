@@ -89,9 +89,9 @@ export default async function BookmarkPage({ searchParams }: BookmarkPageProps) 
 
     return (
         <div>
-        <div className="flex flex-wrap mt-4">
+        <div className="grid grid-cols-3 gap-1 mt-4">
             {posts.map((post, index) => (
-            <div key={post._id} className="w-1/2 md:w-1/3">
+            <div key={post._id}>
                 {post.images[0]?.url ? (
                 <StyleCard 
                     postImageURL={post.images[0].url} 
@@ -99,7 +99,7 @@ export default async function BookmarkPage({ searchParams }: BookmarkPageProps) 
                     priority={index === 0} 
                 />
                 ) : (
-                <div className="w-full h-48 bg-gray-200 flex items-center justify-center">
+                <div className="w-full aspect-[3/4] bg-surface text-muted text-sm flex items-center justify-center">
                     No image
                 </div>
                 )}
