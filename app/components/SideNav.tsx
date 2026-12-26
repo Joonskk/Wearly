@@ -13,7 +13,7 @@ const SideNav = () => {
     return (
         <aside className="hidden xl:flex fixed top-0 h-screen w-[240px] right-[calc(50%+375px)] flex-col px-6 py-8 border-r border-line bg-surface">
             <Link href="/" className="text-2xl font-bold tracking-tight">Wearly</Link>
-            <p className="mt-1 text-sm text-muted">Outfits, tagged by AI</p>
+            <p className="mt-1 text-sm text-muted">Find your next outfit</p>
 
             <nav className="mt-8 flex flex-col gap-1">
                 {navItems.map(({ href, label, icon: Icon, match }) => {

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { signIn, useSession } from "next-auth/react";
-import { Sparkles } from "lucide-react";
 
 // Short "what is this" card for visitors who aren't signed in
 const IntroBanner = () => {
@@ -11,14 +10,10 @@ const IntroBanner = () => {
 
     return (
         <section className="mx-5 mt-4 rounded-2xl border border-line bg-surface p-5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-                <Sparkles size={14} />
-                AI-tagged outfits
-            </div>
-            <h2 className="mt-2 text-lg font-bold leading-snug">Share your outfits. AI does the tagging.</h2>
+            <h2 className="text-lg font-bold leading-snug">Find outfits you&apos;d actually wear.</h2>
             <p className="mt-1 text-sm text-muted">
-                Each photo is tagged with its style, items, colors and season by a vision model.
-                Those tags power search, filters and similar-outfit suggestions.
+                Browse real outfits by style, item and color, and save the looks you like.
+                Post your own and the tags are filled in for you.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
                 <button
