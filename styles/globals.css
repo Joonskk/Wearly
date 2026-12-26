@@ -26,6 +26,13 @@ body {
   font-family: var(--font-sans);
 }
 
+/* On wider screens, frame the white app column with a light gray page */
+@media (min-width: 48rem) {
+  body {
+    background: var(--color-surface);
+  }
+}
+
 .login-form form {
   width: 100%;
 }

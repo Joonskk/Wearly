@@ -13,11 +13,11 @@ const TabNav = ({ tabs }: { tabs: Tab[] }) => {
     const pathname = usePathname();
 
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 max-w-[750px] mx-auto bg-white/95 backdrop-blur px-6 border-x border-line border-b">
-            <div className="py-4">
+        <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur px-6 border-b border-line">
+            <div className="py-4 xl:hidden">
                 <Link href="/" className="text-xl font-bold tracking-tight">Wearly</Link>
             </div>
-            <div className="flex gap-5 text-[15px] font-semibold">
+            <div className="flex gap-5 text-[15px] font-semibold xl:pt-4">
                 {tabs.map((tab) => {
                     const isActive = pathname.startsWith(tab.href);
                     return (
