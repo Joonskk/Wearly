@@ -135,7 +135,7 @@ export default function UserPage({ initialUser, initialPosts, initialCursor, use
                         onClick={() => router.push(`/user/${userId}/follows?tab=followers`)}
                         className="cursor-pointer"
                     >
-                        팔로워
+                        Followers
                     </button>
                     <h2 className="ml-[6px]">{userData.followersCount || 0}</h2>
                     </div>
@@ -144,7 +144,7 @@ export default function UserPage({ initialUser, initialPosts, initialCursor, use
                         onClick={() => router.push(`/user/${userId}/follows?tab=following`)}
                         className="cursor-pointer"
                     >
-                        팔로잉
+                        Following
                     </button>
                     <h2 className="ml-[6px]">{userData.followingCount || 0}</h2>
                     </div>
@@ -152,21 +152,15 @@ export default function UserPage({ initialUser, initialPosts, initialCursor, use
                 </div>
             </div>
 
-            <div className="follow-button">
+            <div>
                 <button
-                className={`mt-[100px] mr-[50px] cursor-pointer ${
-                    isFollowed ? "bg-white text-black border-[1px]" : "bg-black text-white"
+                className={`mt-[100px] mr-[50px] cursor-pointer transition ${
+                    isFollowed ? "bg-white text-ink border border-line hover:bg-surface" : "bg-ink text-white hover:bg-black/80"
                 } font-bold text-[13px] px-[10px] py-[7px] rounded-lg`}
                 onClick={handleFollow}
                 >
-                {isFollowed ? "팔로잉" : "팔로우"}
+                {isFollowed ? "Following" : "Follow"}
                 </button>
-            </div>
-            </div>
-
-            <div className="flex absolute top-4 right-4">
-            <div className="flex justify-center items-center cursor-pointer opacity-60 hover:opacity-100 transition-all duration-150">
-                <Image src="/icons/Option.png" width={25} height={25} alt="Option Icon" />
             </div>
             </div>
 

@@ -20,8 +20,8 @@ export async function POST(req: Request){
             return NextResponse.json({ success: true, bookmarked: true });
         }
     } catch(err) {
-        console.error('DB 저장 중 에러:', err)
-        return NextResponse.json({ error: 'DB 저장 오류' }, { status: 500 })
+        console.error('Error saving to DB:', err)
+        return NextResponse.json({ error: 'Failed to save' }, { status: 500 })
     }
 }
 
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
         const isBookmarked = await bookmarks.findOne({ postId, userEmail });
         return NextResponse.json({ bookmarked: !!isBookmarked });
     } catch (err) {
-        console.error("DB 조회 실패:", err);
-        return NextResponse.json({ error: '조회 실패' }, { status: 500 });
+        console.error("Error reading from DB:", err);
+        return NextResponse.json({ error: 'Failed to load' }, { status: 500 });
     }
 }

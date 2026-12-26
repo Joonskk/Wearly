@@ -2,6 +2,12 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+const options = [
+  { value: "all", label: "All" },
+  { value: "male", label: "Men" },
+  { value: "female", label: "Women" },
+] as const;
+
 const Filter = () => {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -10,14 +16,11 @@ const Filter = () => {
   // Read current 'sex' filter from URL query string
   const currentSex = searchParams.get("sex") || "all";
 
-  const toggleSex = (sex: "male" | "female") => {
+  const selectSex = (sex: (typeof options)[number]["value"]) => {
     const params = new URLSearchParams(searchParams.toString());
-    
-    // Toggle: if clicking the active sex filter, reset to 'all'
-    const newSex = currentSex === sex ? "all" : sex;
 
-    if (newSex !== "all") {
-      params.set("sex", newSex);
+    if (sex !== "all") {
+      params.set("sex", sex);
     } else {
       params.delete("sex");
     }
@@ -27,26 +30,22 @@ const Filter = () => {
   };
 
   return (
-    <div className="px-5 pt-4 flex">
-      <div className="flex">
-        <button
-          onClick={() => toggleSex("male")}
-          className={`w-[40px] h-[40px] mx-1 rounded-md border font-bold cursor-pointer
-            ${currentSex === "male" ? "bg-black text-white" : "border-gray-200"}
-          `}
-        >
-          남
-        </button>
-
-        <button
-          onClick={() => toggleSex("female")}
-          className={`w-[40px] h-[40px] mx-1 rounded-md border font-bold cursor-pointer
-            ${currentSex === "female" ? "bg-black text-white" : "border-gray-200"}
-          `}
-        >
-          여
-        </button>
-      </div>
+    <div className="px-5 pt-4 flex gap-2">
+      {options.map(({ value, label }) => {
+        const isActive = currentSex === value;
+        return (
+          <button
+            key={value}
+            onClick={() => selectSex(value)}
+            aria-pressed={isActive}
+            className={`h-9 px-4 rounded-full border text-sm font-medium cursor-pointer transition-colors
+              ${isActive ? "bg-ink border-ink text-white" : "border-line text-muted hover:border-subtle"}
+            `}
+          >
+            {label}
+          </button>
+        );
+      })}
     </div>
   );
 };

@@ -43,7 +43,7 @@ export async function GET(req: NextRequest){
 
         return NextResponse.json({userName, followers, following, followersCount, followingCount});
     } catch(err) {
-        console.error('DB 불러오기 에러:', err);
-        return NextResponse.json({ error: 'DB 조회 오류' }, { status: 500 })
+        console.error('Error reading from DB:', err);
+        return NextResponse.json({ error: 'Failed to load' }, { status: 500 })
     }
 }

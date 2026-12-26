@@ -59,10 +59,10 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
         // Unregistered user - expected behavior for new signups
         setUserData(null);
       }  else {
-        console.error("DB 조회 실패");
+        console.error("Failed to load user");
       }
     } catch (error) {
-      console.error("API 호출 오류:", error);
+      console.error("API error:", error);
     } finally {
       setUserDataLoaded(true);
     }

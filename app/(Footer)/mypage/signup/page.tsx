@@ -37,7 +37,7 @@ const SignUp = () => {
         data = JSON.parse(text);
       } catch {
         console.error("Non-JSON response received:", text);
-        alert("서버 응답 형식이 올바르지 않습니다.");
+        alert("Unexpected response from the server.");
         return;
       }
 
@@ -50,11 +50,11 @@ const SignUp = () => {
 
         router.replace("/mypage");
       } else {
-        alert(data.error || "회원가입 중 오류가 발생했습니다.");
+        alert(data.error || "Something went wrong while signing up.");
       }
     } catch (error) {
-      console.error("제출 중 오류 발생:", error);
-      alert("네트워크 오류가 발생했습니다.");
+      console.error("Error submitting form:", error);
+      alert("Network error. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -62,11 +62,11 @@ const SignUp = () => {
 
   return (
     <div className="p-20">
-      <h4>정보 입력</h4>
+      <h4>Tell us about you</h4>
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column" }}>
-        <input name="name" placeholder="이름" value={form.name} onChange={handleChange} required />
-        <input name="height" placeholder="키(cm)" value={form.height} onChange={handleChange} required />
-        <input name="weight" placeholder="몸무게(kg)" value={form.weight} onChange={handleChange} required />
+        <input name="name" placeholder="Name" value={form.name} onChange={handleChange} required />
+        <input name="height" placeholder="Height (cm)" value={form.height} onChange={handleChange} required />
+        <input name="weight" placeholder="Weight (kg)" value={form.weight} onChange={handleChange} required />
         <div className="sex">
           <input
             type="radio"
@@ -75,7 +75,7 @@ const SignUp = () => {
             checked={form.sex === "male"}
             onChange={handleChange}
           />
-          남
+          Male
           <input
             type="radio"
             name="sex"
@@ -83,10 +83,10 @@ const SignUp = () => {
             checked={form.sex === "female"}
             onChange={handleChange}
           />
-          여
+          Female
         </div>
         <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "제출 중..." : "제출"}
+          {isSubmitting ? "Submitting..." : "Submit"}
         </button>
       </form>
     </div>

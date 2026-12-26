@@ -6,12 +6,11 @@ const LoginButton = () => {
   return (
     <button
       type="button"
-      className="google__btn"
+      className="mx-auto mt-5 block h-12 w-full max-w-[400px] cursor-pointer rounded-lg bg-ink text-sm font-medium text-white transition hover:bg-black/80"
       onClick={() => signIn('google',{
         callbackUrl: '/mypage'
       })}
     >
-      <i className="fa fa-google"></i>
       Sign in with Google
     </button>
   )

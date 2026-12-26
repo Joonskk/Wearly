@@ -6,6 +6,7 @@ import { useUser } from '@/app/context/UserContext'
 import Link from 'next/link';
 import Image from 'next/image';
 import HashtagSelector from '@/app/components/HashtagSelector';
+import { ArrowLeft } from "lucide-react";
 
 type ImageInfo = {
     public_id: string;
@@ -98,15 +99,15 @@ export default function PostDescription({ images } : {images : File[]}){
             })
 
             const result = await response.json();
-            console.log("✅ DB 저장 성공:", result);
+            console.log("Post saved:", result);
 
             if (result.success) {
                 router.push('/mypage');
             }
 
         } catch(err) {
-            console.error("❌ 오류 발생:", err);
-            alert("업로드 중 오류가 발생했습니다.");
+            console.error("Error:", err);
+            alert("Something went wrong while uploading.");
         } finally {
             setIsPosting(false);
         }
@@ -120,7 +121,7 @@ export default function PostDescription({ images } : {images : File[]}){
                 <button 
                 onClick={() => router.push("/mypage")}
                 className="cursor-pointer mt-[20px] mb-[10px] ml-[20px] w-[30px] h-[30px] flex justify-center items-center">
-                    <Image src="/icons/BackArrow.png" width={30} height={30} alt="Back Arrow" />
+                    <ArrowLeft size={26} aria-label="Go back" />
                 </button>
             </div>
             <div className="relative w-[300px] h-[400px] mx-auto flex items-center justify-center mt-[20px]">

@@ -46,6 +46,6 @@ export async function POST(req: Request){
 
     } catch(err) {
         console.error(err);
-        return NextResponse.json({ error: '서버 오류' }, { status: 500 });
+        return NextResponse.json({ error: 'Server error' }, { status: 500 });
     }
 }

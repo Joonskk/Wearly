@@ -8,6 +8,7 @@ import { useUser } from "@/app/context/UserContext";
 import LoginButton from '@/app/components/LoginButton';
 import Image from 'next/image';
 import InfiniteFeed, { type FeedCard } from "@/app/components/InfiniteFeed";
+import { Menu, Plus } from "lucide-react";
 
 export default function MyPage() {
     const router = useRouter();
@@ -41,10 +42,10 @@ export default function MyPage() {
                     setMyPost(data.posts.map((p: { _id: string; images: { url: string }[] }) => ({ _id: p._id, imageUrl: p.images[0]?.url })));
                     setMyCursor(data.nextCursor);
                 } else {
-                    console.error('DB 조회 실패')
+                    console.error('Failed to load user')
                 }
             } catch (error) {
-                console.error('API 호출 오류:', error)
+                console.error('API error:', error)
             }
         }
 
@@ -117,15 +118,15 @@ export default function MyPage() {
                                     </div>
                                 </>
                             ) : (
-                                <div className="text-gray-400 mt-[30px]">정보를 불러오는 중...</div>
+                                <div className="text-gray-400 mt-[30px]">Loading...</div>
                             )}
                             <div className="flex text-[15px] mt-[10px]">
                                 <button onClick={() => router.push(`/user/${userId}/follows?tab=followers`)} className="flex items-center cursor-pointer active:opacity-50">
-                                    <div className="text-gray-500">팔로워</div>
+                                    <div className="text-gray-500">Followers</div>
                                     <h2 className="ml-[6px] font-bold">{userData?.followersCount}</h2>
                                 </button>
                                 <button onClick={() => router.push(`/user/${userId}/follows?tab=following`)} className="flex items-center cursor-pointer active:opacity-50 ml-[20px]">
-                                    <div className="text-gray-500">팔로잉</div>
+                                    <div className="text-gray-500">Following</div>
                                     <h2 className="ml-[6px] font-bold">{userData?.followingCount}</h2>
                                 </button>
                             </div>
@@ -134,13 +135,13 @@ export default function MyPage() {
                                     onClick={handleEditClick}
                                     className="px-[15px] py-[5px] text-[14px] cursor-pointer font-bold bg-gray-100 hover:bg-gray-200 rounded-lg active:text-gray-500 active:scale-97 mr-[10px]"
                                 >
-                                    프로필 편집
+                                    Edit profile
                                 </button>
                                 <div
                                     className="px-[15px] py-[5px] text-[14px] cursor-pointer font-bold bg-gray-100 hover:bg-gray-200 rounded-lg active:text-gray-500 active:scale-97"
                                     onClick={() => signOut({ callbackUrl: "/home" })}
                                 >
-                                    로그아웃
+                                    Log out
                                 </div>
                             </div>
                         </div>
@@ -149,9 +150,10 @@ export default function MyPage() {
                 <div className="flex absolute top-4 right-4">
                     <Link // 새 게시물 버튼
                         href="/mypage/newpost"
-                        className="flex items-center justify-center text-[35px] text-black text-center border border-2 border-black rounded-[8px] w-[30px] h-[30px] mr-[20px] opacity-60 hover:opacity-100 hover:bg-black hover:text-white active:scale-90 transition"
+                        aria-label="New post"
+                        className="flex items-center justify-center text-ink border-2 border-ink rounded-[8px] w-[30px] h-[30px] mr-[20px] opacity-60 hover:opacity-100 hover:bg-ink hover:text-white active:scale-90 transition"
                     >
-                        +
+                        <Plus size={20} strokeWidth={2.5} />
                     </Link>
                     <div // 메뉴창 토글 버튼
                         ref={menuButtonRef}
@@ -161,7 +163,7 @@ export default function MyPage() {
                             setMenuOpen((prev) => !prev);
                         }}
                     >
-                        <Image src="/icons/Menu.png" width={25} height={25} alt="Menu Icon" />
+                        <Menu size={25} aria-label="Menu" />
                     </div>
                     {menuOpen && (
                         <div
@@ -173,25 +175,25 @@ export default function MyPage() {
                                 className="p-[15px] text-[15px] cursor-pointer bg-white hover:bg-gray-100 rounded-xl active:text-gray-500"
                                 onClick={handleEditClick}
                             >
-                                설정
+                                Settings
                             </div>
                             <div
                                 className="p-[15px] text-[15px] cursor-pointer bg-white hover:bg-gray-100 rounded-xl active:text-gray-500"
                                 onClick={() => router.push('/mypage/settings/accounts/edit')}
                             >
-                                내 활동
+                                My activity
                             </div>
                             <div
                                 className="p-[15px] text-[15px] cursor-pointer bg-white hover:bg-gray-100 rounded-xl active:text-gray-500"
                                 onClick={() => router.push('/mypage/settings/accounts/edit')}
                             >
-                                모드 전환
+                                Switch mode
                             </div>
                             <div
                                 className="p-[15px] text-[15px] cursor-pointer bg-white hover:bg-gray-100 rounded-xl active:text-gray-500"
                                 onClick={() => signOut({ callbackUrl: "/home" })}
                             >
-                                로그아웃
+                                Log out
                             </div>
                         </div>
                     )}
