@@ -29,3 +29,38 @@ body {
 .login-form form {
   width: 100%;
 }
+
+/* Suggested tag chips on the new-post screen: indigo text and a holographic gradient border that slowly spins */
+@property --ai-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ai-spin {
+  to {
+    --ai-angle: 360deg;
+  }
+}
+
+.ai-chip {
+  border: 1.5px solid transparent;
+  color: #4338ca;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    conic-gradient(from var(--ai-angle), #22d3ee, #a78bfa, #f472b6, #fde047, #22d3ee) border-box;
+  animation: ai-spin 3s linear infinite;
+}
+
+.ai-chip[aria-pressed="true"] {
+  color: #ffffff;
+  background:
+    linear-gradient(#4f46e5, #4f46e5) padding-box,
+    conic-gradient(from var(--ai-angle), #22d3ee, #a78bfa, #f472b6, #fde047, #22d3ee) border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-chip {
+    animation: none;
+  }
+}
