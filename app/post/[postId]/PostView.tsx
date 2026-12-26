@@ -19,6 +19,8 @@ type Post = {
     likesCount: number;
     createdAt: string;
     aiStatus?: AiStatus;
+    styles?: string[];
+    items?: string[];
 }
 
 type ImageInfo = {
@@ -66,6 +68,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
     const [images] = useState<ImageInfo[]>(initialPost.images || []);
     const [likesCount, setLikesCount] = useState<number>(initialPost.likesCount || 0);
     const [createdAt] = useState<string>(initialPost.createdAt || "");
+    const tags = [...(initialPost.styles ?? []), ...(initialPost.items ?? [])];
 
     const [liked, setLiked] = useState<boolean>(
         email ? initialPost.likes?.includes(email) : false
@@ -417,17 +420,18 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
     }, [postId]);
 
     return (
-        <div className="flex flex-col w-full relative mb-[60px]">
+        <div className="flex flex-col w-full relative mb-[60px] md:mt-8 md:px-4">
             <button 
                 onClick={() => router.back()}
                 aria-label="Go back"
-                className="relative cursor-pointer mt-[20px] mb-[10px] ml-[20px] w-[30px] h-[30px] flex justify-center items-center"
+                className="relative cursor-pointer mt-[20px] mb-[10px] ml-[20px] w-[30px] h-[30px] flex justify-center items-center md:hidden"
             >
                 <ArrowLeft size={26} />
             </button>
-            <div>
+            {/* Phones: one column. Tablet and up: photo on the left, details on the right (like Instagram) */}
+            <div className="md:grid md:grid-cols-[minmax(0,1fr)_335px] md:grid-rows-[auto_1fr] md:border md:border-line md:rounded-md md:overflow-hidden">
                 {/* Author Info */}
-                <div className="relative w-full h-[60px] flex items-center">
+                <div className="relative w-full h-[60px] flex items-center md:col-start-2 md:row-start-1 md:border-b md:border-line">
                     <Image src={user?.profileImage?.url || "/profile-default.png"} 
                         width={36} 
                         height={36} 
@@ -457,8 +461,8 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                         :
                         <button 
                             className={`ml-auto mr-[10px] cursor-pointer 
-                                        ${isFollowed ? "bg-white text-black border-[1px]" : "bg-black text-white"} 
-                                        font-bold text-[13px] px-[10px] py-[7px] rounded-lg`}
+                                        ${isFollowed ? "bg-surface text-ink hover:bg-line" : "bg-sky-500 text-white hover:bg-sky-600"} 
+                                        font-semibold text-[13px] px-[14px] py-[6px] rounded-lg transition`}
                             onClick={handleFollow}
                         >
                             {isFollowed ? "Following" : "Follow"}
@@ -467,7 +471,7 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                 </div>
 
                 {/* Images */}
-                <div className="relative w-full aspect-[3/4] mx-auto flex items-center justify-center">
+                <div className="relative w-full aspect-[3/4] mx-auto flex items-center justify-center bg-black md:col-start-1 md:row-start-1 md:row-span-2">
                     {images[currentIndex] ? (
                     <Image
                         src={images[currentIndex].url}
@@ -498,8 +502,10 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                     )}
                 </div>
 
+                {/* Actions, likes and caption: under the photo on phones, right column on wider screens */}
+                <div className="md:col-start-2 md:row-start-2 md:flex md:flex-col md:pb-4">
                 {/* Engagement Bar */}
-                <div className="w-full h-[50px] flex items-center">
+                <div className="w-full h-[50px] flex items-center md:border-t md:border-line">
                     <button aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} className="ml-[20px] cursor-pointer transition-transform active:scale-90" onClick={toggleLike}>
                         <Heart size={25} className={liked ? "fill-red-500 text-red-500" : ""} />
                     </button>
@@ -519,13 +525,17 @@ export default function PostView({initialPost, initialAuthor} : PostViewProps) {
                 </div>
 
                 {/* Post Caption */}
-                <div className="ml-[20px]">
+                <div className="ml-[20px] mr-[20px] md:order-first md:flex-1 md:pt-4">
                     <div className="font-bold inline-block mr-[10px]">{user?.name}</div>
                     <div className="inline">{post?.description}</div>
                     <div className="text-gray-400">{createdAt && getTimeAgo(createdAt)}</div>
                     {(post?.aiStatus === "pending" || post?.aiStatus === "processing") && (
                         <div className="text-gray-400 text-[13px]">✨ AI is tagging this outfit…</div>
                     )}
+                    {tags.length > 0 && (
+                        <div className="mt-1 text-sm text-sky-800">{tags.map((t) => `#${t}`).join(" ")}</div>
+                    )}
+                </div>
                 </div>
             </div>
 
