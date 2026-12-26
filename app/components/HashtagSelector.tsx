@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ALLOWED_STYLES, MAX_HASHTAGS_PER_POST } from "@/lib/constants";
+import { Sparkles } from "lucide-react";
 
 interface HashtagSelectorProps {
     imageUrl: string | null;
@@ -53,80 +54,55 @@ const toggleTag = (tag: string) => {
     }
 };
 
+const chip = (tag: string, key: string, suggested = false) => {
+    const isSelected = selectedTags.includes(tag);
+    const isFull = !isSelected && selectedTags.length >= MAX_HASHTAGS_PER_POST;
+    return (
+        <button
+            key={key}
+            type="button"
+            onClick={() => toggleTag(tag)}
+            disabled={isFull}
+            aria-pressed={isSelected}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+                suggested
+                    ? "ai-chip"
+                    : `border ${isSelected ? "border-ink bg-ink text-white" : "border-line bg-white text-muted hover:border-subtle"}`
+            }`}
+        >
+            #{tag}
+        </button>
+    );
+};
+
 return (
-    <div className="space-y-4 my-4">
-        {/* 1. Main 20 Allowed Hashtag Grid */}
-        <div>
-            <div className="flex justify-between items-center mb-2 pl-3 pr-3">
-                <label className="text-xs font-semibold text-gray-700">
-                    Select Styles (Max {MAX_HASHTAGS_PER_POST})
-                </label>
-                <span className="text-xs text-gray-400">
-                    {selectedTags.length} / {MAX_HASHTAGS_PER_POST} selected
-                </span>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5 p-3 bg-gray-50 rounded-xl border border-gray-100 max-h-40 overflow-y-auto">
-            {ALLOWED_STYLES.map((style) => {
-                const isSelected = selectedTags.includes(style);
-                return (
-                <button
-                    key={style}
-                    type="button"
-                    onClick={() => toggleTag(style)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                    isSelected
-                        ? "bg-black text-white border-black shadow-sm"
-                        : "bg-white text-gray-600 border-gray-200 hover:border-gray-400"
-                    }`}
-                >
-                    #{style}
-                </button>
-                );
-            })}
-            </div>
-        </div>
-
-        {/* 2. AI Recommended Hashtags Section */}
-        <div className="p-3 bg-sparkle-50 border border-purple-100 rounded-xl bg-purple-50/50">
-            <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-purple-900 flex items-center gap-1">
-                ✨ AI Recommended Styles
-            </span>
-            {loadingAi && (
-                <span className="text-xs text-purple-600 animate-pulse">
-                    Analyzing outfit image...
-                </span>
-            )}
-            </div>
-
-            {aiTags.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-                {aiTags.map((tag) => {
-                const isSelected = selectedTags.includes(tag);
-                return (
-                    <button
-                    key={`ai-${tag}`}
-                    type="button"
-                    onClick={() => toggleTag(tag)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                        isSelected
-                        ? "bg-purple-700 text-white border-purple-700 shadow-sm"
-                        : "bg-white text-purple-700 border-purple-200 hover:border-purple-400"
-                    }`}
-                    >
-                    +#{tag}
-                    </button>
-                );
-                })}
-            </div>
-            ) : (
-            !loadingAi && (
-                <p className="text-xs text-gray-400">
-                Upload an image above to get instant AI style tags.
+    <div className="space-y-4">
+        {/* Suggested for this photo (filled in once the photo is uploaded) */}
+        {(loadingAi || aiTags.length > 0) && (
+            <div>
+                <p className="mb-2 flex items-center gap-1 text-xs font-semibold text-indigo-700">
+                    <Sparkles size={13} />
+                    Suggested for this photo
                 </p>
-            )
-            )}
+                {loadingAi ? (
+                    <div className="flex gap-1.5">
+                        {[64, 80, 56].map((w) => (
+                            <span key={w} style={{ width: w }} className="h-6 animate-pulse rounded-full bg-indigo-100" />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="flex flex-wrap gap-1.5">{aiTags.map((tag) => chip(tag, `ai-${tag}`, true))}</div>
+                )}
+            </div>
+        )}
+
+        {/* All allowed styles */}
+        <div>
+            <div className="mb-2 flex items-center justify-between">
+                <p className="text-xs font-semibold text-ink">Style tags</p>
+                <span className="text-xs text-muted">{selectedTags.length}/{MAX_HASHTAGS_PER_POST}</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">{ALLOWED_STYLES.map((style) => chip(style, style))}</div>
         </div>
     </div>
   );

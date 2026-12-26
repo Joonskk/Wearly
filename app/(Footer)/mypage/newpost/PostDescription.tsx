@@ -3,17 +3,17 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/app/context/UserContext'
-import Link from 'next/link';
 import Image from 'next/image';
 import HashtagSelector from '@/app/components/HashtagSelector';
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
 type ImageInfo = {
     public_id: string;
     url: string;
 };
 
-export default function PostDescription({ images } : {images : File[]}){
+// Step 2: preview on the left (top on phones), caption and style tags on the right
+export default function PostDescription({ images, onBack } : { images: File[]; onBack: () => void }){
     
     const router = useRouter();
     const { userData } = useUser();
@@ -24,6 +24,14 @@ export default function PostDescription({ images } : {images : File[]}){
     const [imageInfos, setImageInfos] = useState<ImageInfo[]>([]);
     const [isUploadingImages, setIsUploadingImages] = useState<boolean>(true);
     const [isPosting, setIsPosting] = useState<boolean>(false);
+
+    // One object URL per photo, created and freed in the same effect (safe under Strict Mode's double run)
+    const [previews, setPreviews] = useState<string[]>([]);
+    useEffect(() => {
+        const urls = images.map((file) => URL.createObjectURL(file));
+        setPreviews(urls);
+        return () => urls.forEach((url) => URL.revokeObjectURL(url));
+    }, [images]);
 
     useEffect(() => {
         async function uploadImagesToCloudinary() {
@@ -70,8 +78,7 @@ export default function PostDescription({ images } : {images : File[]}){
         setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
     };
 
-    const handleSubmit = async (e : React.FormEvent) => {
-        e.preventDefault();
+    const handleSubmit = async () => {
         
         if (imageInfos.length === 0) {
             alert('Images are still uploading. Please wait a moment.');
@@ -115,74 +122,83 @@ export default function PostDescription({ images } : {images : File[]}){
 
     const currentImageUrl = imageInfos[0]?.url || null;
 
+    const canShare = !isPosting && !isUploadingImages;
+
     return (
-        <div className="flex flex-col w-full relative pb-25">
-            <div>
-                <button 
-                onClick={() => router.push("/mypage")}
-                className="cursor-pointer mt-[20px] mb-[10px] ml-[20px] w-[30px] h-[30px] flex justify-center items-center">
-                    <ArrowLeft size={26} aria-label="Go back" />
-                </button>
-            </div>
-            <div className="relative w-[300px] h-[400px] mx-auto flex items-center justify-center mt-[20px]">
-                <Image
-                    src={URL.createObjectURL(images[currentIndex])}
-                    fill
-                    alt={`Preview ${currentIndex}`}
-                    className="object-cover rounded-lg shadow-lg"
-                />
-                {images.length > 1 && (
-                <>
-                <button onClick={prevImage} className="absolute left-2 top-1/2 -translate-y-1/2 bg-white opacity-20 hover:opacity-80 text-black font-bold px-1 py-1 rounded-full shadow">
-                    ◀
-                </button>
-                <button onClick={nextImage} className="absolute right-2 top-1/2 -translate-y-1/2 bg-white opacity-20 hover:opacity-80 text-black font-bold px-1 py-1 rounded-full shadow">
-                    ▶
-                </button>
-                </>
-                )}
-            </div>
-            <div className="my-[20px] w-full">
-                <textarea 
-                placeholder="Add Description..."
-                className="w-full h-[150px] p-[15px] resize-none"
-                value={description}
-                onChange={(e)=>setDescription(e.target.value)}
-                />
-            </div>
-
-            {/* Hashtag Selection & AI Recommendation Component */}
-            <HashtagSelector
-                imageUrl={currentImageUrl}
-                selectedTags={selectedStyles}
-                onChange={setSelectedStyles}
-            />
-
-            <form onSubmit={handleSubmit} className="flex justify-center mx-auto" >
-                <div className="flex text-center w-[70px] h-[30px] mr-[10px]">
-                {isPosting ? (
-                <div className="w-full h-full flex justify-center items-center border rounded-sm bg-gray-200 text-gray-400 cursor-not-allowed">
-                    Cancel
-                </div>
-                ) : (
-                <Link
-                    href="/mypage"
-                    className="cursor-pointer w-full h-full flex justify-center items-center border rounded-sm hover:bg-gray-100"
-                >
-                    Cancel
-                </Link>
-                )}
-                </div>
+        <div className="mx-auto max-w-[880px] md:rounded-xl md:border md:border-line bg-white overflow-hidden">
+            <header className="relative flex h-12 items-center justify-center border-b border-line">
                 <button
-                type="submit"
-                disabled={isPosting || isUploadingImages}
-                className={`w-[70px] h-[30px] border rounded-md flex items-center justify-center
-                    ${isPosting ? 'bg-gray-200 text-white cursor-not-allowed' : 'bg-black text-white hover:bg-opacity-80 cursor-pointer'}
-                `}
+                    onClick={onBack}
+                    disabled={isPosting}
+                    aria-label="Choose different photos"
+                    className="absolute left-3 p-1 cursor-pointer disabled:opacity-40"
                 >
-                    {isPosting ? 'Posting...' : 'Post'}
+                    <ArrowLeft size={22} />
                 </button>
-            </form>
+                <h1 className="text-[15px] font-semibold">New post</h1>
+                <button
+                    onClick={handleSubmit}
+                    disabled={!canShare}
+                    className="absolute right-4 text-sm font-semibold text-sky-500 hover:text-sky-700 cursor-pointer disabled:text-sky-200 disabled:cursor-not-allowed"
+                >
+                    {isPosting ? "Sharing..." : isUploadingImages ? "Uploading..." : "Share"}
+                </button>
+            </header>
+
+            <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px]">
+                {/* Photo preview */}
+                <div className="relative aspect-[3/4] bg-black">
+                    {previews[currentIndex] && <Image
+                        src={previews[currentIndex]}
+                        fill
+                        alt={`Photo ${currentIndex + 1} of ${images.length}`}
+                        unoptimized // local blob: preview, nothing to optimize
+                        className="object-cover"
+                    />}
+                    {images.length > 1 && (
+                    <>
+                        <button onClick={prevImage} aria-label="Previous photo" className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1 text-white hover:bg-black/70 cursor-pointer">
+                            <ChevronLeft size={18} />
+                        </button>
+                        <button onClick={nextImage} aria-label="Next photo" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1 text-white hover:bg-black/70 cursor-pointer">
+                            <ChevronRight size={18} />
+                        </button>
+                        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1">
+                            {images.map((_, i) => (
+                                <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === currentIndex ? "bg-white" : "bg-white/40"}`} />
+                            ))}
+                        </div>
+                    </>
+                    )}
+                </div>
+
+                {/* Caption and tags */}
+                <div className="flex flex-col md:border-l md:border-line md:max-h-[453px] md:overflow-y-auto">
+                    <div className="flex items-center gap-3 px-4 pt-4">
+                        <Image
+                            src={userData?.profileImage?.url || "/profile-default.png"}
+                            width={28}
+                            height={28}
+                            alt=""
+                            className="h-7 w-7 rounded-full object-cover"
+                        />
+                        <span className="text-sm font-semibold">{userData?.name}</span>
+                    </div>
+                    <textarea
+                        placeholder="Write a caption..."
+                        className="h-[140px] w-full resize-none px-4 py-3 text-[15px] focus:outline-none"
+                        value={description}
+                        onChange={(e)=>setDescription(e.target.value)}
+                    />
+                    <div className="border-t border-line px-4 py-3">
+                        <HashtagSelector
+                            imageUrl={currentImageUrl}
+                            selectedTags={selectedStyles}
+                            onChange={setSelectedStyles}
+                        />
+                    </div>
+                </div>
+            </div>
         </div>
     )
 }
