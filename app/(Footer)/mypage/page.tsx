@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from 'react';
 import { signOut } from "next-auth/react";
 import { useUser } from "@/app/context/UserContext";
 import LoginButton from '@/app/components/LoginButton';
-import Image from 'next/image';
+import ProfileHeader from "@/app/components/ProfileHeader";
 import InfiniteFeed, { type FeedCard } from "@/app/components/InfiniteFeed";
 import { Menu, Plus } from "lucide-react";
 
@@ -93,60 +93,33 @@ export default function MyPage() {
     }
 
     return (
-        <div className="h-screen relative">
+        <div className="min-h-screen relative">
             <div className="flex flex-col">
-                <div className="flex justify-between w-full pl-[50px] border-b border-b-gray-200">
-                    <div className="flex max-w-[750px] mt-[50px] pb-[50px]">
-                        <div className="w-[150px] h-[150px] rounded-full overflow-hidden">
-                            <Image
-                                src={userData?.profileImage?.url || "/profile-default.png"}
-                                alt="User Profile Image"
-                                width={150}
-                                height={150}
-                                priority
-                                className="object-cover w-full h-full"
-                            />
-                        </div>
-                        <div className="ml-[50px]">
-                            {userData ? (
-                                <>
-                                    <h1 className="mt-[30px] text-[20px]">{userData.name}</h1>
-                                    <div className="flex text-gray-500 text-[15px]">
-                                        <h2>{userData.height}cm</h2>
-                                        <h2 className="ml-[3px]">/</h2>
-                                        <h2 className="ml-[3px]">{userData.weight}kg</h2>
-                                    </div>
-                                </>
-                            ) : (
-                                <div className="text-gray-400 mt-[30px]">Loading...</div>
-                            )}
-                            <div className="flex text-[15px] mt-[10px]">
-                                <button onClick={() => router.push(`/user/${userId}/follows?tab=followers`)} className="flex items-center cursor-pointer active:opacity-50">
-                                    <div className="text-gray-500">Followers</div>
-                                    <h2 className="ml-[6px] font-bold">{userData?.followersCount}</h2>
-                                </button>
-                                <button onClick={() => router.push(`/user/${userId}/follows?tab=following`)} className="flex items-center cursor-pointer active:opacity-50 ml-[20px]">
-                                    <div className="text-gray-500">Following</div>
-                                    <h2 className="ml-[6px] font-bold">{userData?.followingCount}</h2>
-                                </button>
-                            </div>
-                            <div className="flex mt-[10px]">
-                                <button
-                                    onClick={handleEditClick}
-                                    className="px-[15px] py-[5px] text-[14px] cursor-pointer font-bold bg-gray-100 hover:bg-gray-200 rounded-lg active:text-gray-500 active:scale-97 mr-[10px]"
-                                >
-                                    Edit profile
-                                </button>
-                                <div
-                                    className="px-[15px] py-[5px] text-[14px] cursor-pointer font-bold bg-gray-100 hover:bg-gray-200 rounded-lg active:text-gray-500 active:scale-97"
-                                    onClick={() => signOut({ callbackUrl: "/home" })}
-                                >
-                                    Log out
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <ProfileHeader
+                    userId={userId ?? ""}
+                    name={userData?.name}
+                    imageUrl={userData?.profileImage?.url}
+                    height={userData?.height}
+                    weight={userData?.weight}
+                    followersCount={userData?.followersCount}
+                    followingCount={userData?.followingCount}
+                    actions={
+                        <>
+                            <button
+                                onClick={handleEditClick}
+                                className="h-9 px-4 text-sm cursor-pointer font-semibold bg-surface border border-line hover:bg-line rounded-lg transition"
+                            >
+                                Edit profile
+                            </button>
+                            <button
+                                onClick={() => signOut({ callbackUrl: "/home" })}
+                                className="h-9 px-4 text-sm cursor-pointer font-semibold bg-surface border border-line hover:bg-line rounded-lg transition"
+                            >
+                                Log out
+                            </button>
+                        </>
+                    }
+                />
                 <div className="flex absolute top-4 right-4">
                     <Link // 새 게시물 버튼
                         href="/mypage/newpost"

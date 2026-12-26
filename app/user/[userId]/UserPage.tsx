@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/app/context/UserContext";
-import LoginButton from "@/app/components/LoginButton";
-import Image from "next/image";
+import { signIn } from "next-auth/react";
+import ProfileHeader from "@/app/components/ProfileHeader";
 import InfiniteFeed, { type FeedCard } from "@/app/components/InfiniteFeed";
 
 type ImageInfo = {
@@ -99,70 +99,28 @@ export default function UserPage({ initialUser, initialPosts, initialCursor, use
         }
     };
 
-    if (!session) {
-        return (
-        <div className="login-form flex flex-col justify-center items-center h-screen">
-            <div className="font-bold text-[15px]">Login to view My Page</div>
-            <LoginButton />
-        </div>
-        );
-    }
-
     return (
-        <div className="h-screen">
+        <div className="min-h-screen">
         <div className="flex flex-col">
-            <div className="flex justify-between w-full pl-[50px] border-b border-b-gray-200">
-            <div className="flex max-w-[750px] mt-[50px] pb-[50px]">
-                <Image
-                src={userData.profileImage?.url || "/profile-default.png"}
-                width={150}
-                height={150}
-                alt="User Profile Image"
-                priority
-                className="rounded-full w-[150px] h-[150px] object-cover"
-                />
-                <div className="ml-[50px]">
-                <h1 className="mt-[30px] text-[20px]">{userData.name}</h1>
-                <div className="flex text-gray-500 text-[15px]">
-                    <h2>{userData.height ? `${userData.height}cm` : "-"}</h2>
-                    <h2 className="ml-[3px]">/</h2>
-                    <h2 className="ml-[3px]">{userData.weight ? `${userData.weight}kg` : "-"}</h2>
-                </div>
-
-                <div className="flex text-[15px] mt-[10px]">
-                    <div className="flex items-center">
+            <ProfileHeader
+                userId={userId}
+                name={userData.name}
+                imageUrl={userData.profileImage?.url}
+                height={userData.height}
+                weight={userData.weight}
+                followersCount={userData.followersCount}
+                followingCount={userData.followingCount}
+                actions={
                     <button
-                        onClick={() => router.push(`/user/${userId}/follows?tab=followers`)}
-                        className="cursor-pointer"
+                        className={`h-9 px-5 rounded-lg text-sm font-semibold cursor-pointer transition ${
+                            isFollowed ? "bg-white text-ink border border-line hover:bg-surface" : "bg-ink text-white hover:bg-black/80"
+                        }`}
+                        onClick={session ? handleFollow : () => signIn("google")}
                     >
-                        Followers
+                        {isFollowed ? "Following" : "Follow"}
                     </button>
-                    <h2 className="ml-[6px]">{userData.followersCount || 0}</h2>
-                    </div>
-                    <div className="flex items-center ml-[20px]">
-                    <button
-                        onClick={() => router.push(`/user/${userId}/follows?tab=following`)}
-                        className="cursor-pointer"
-                    >
-                        Following
-                    </button>
-                    <h2 className="ml-[6px]">{userData.followingCount || 0}</h2>
-                    </div>
-                </div>
-                </div>
-            </div>
-
-            <div>
-                <button
-                className={`mt-[100px] mr-[50px] cursor-pointer transition ${
-                    isFollowed ? "bg-white text-ink border border-line hover:bg-surface" : "bg-ink text-white hover:bg-black/80"
-                } font-bold text-[13px] px-[10px] py-[7px] rounded-lg`}
-                onClick={handleFollow}
-                >
-                {isFollowed ? "Following" : "Follow"}
-                </button>
-            </div>
-            </div>
+                }
+            />
 
             <div className="mb-[60px]">
             <InfiniteFeed
