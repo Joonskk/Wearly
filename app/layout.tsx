@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import Footer from '@/app/components/Footer'
-import SideNav from '@/app/components/SideNav'
 import { SessionProviderWrapper } from "./components/SessionProviderWrapper";
 
 const geistSans = Geist({
@@ -30,8 +29,7 @@ export default async function RootLayout({
     <html lang="en" className="h-full">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}>
         <SessionProviderWrapper>
-          <SideNav />
-          <div className="flex flex-col min-h-full max-w-[750px] mx-auto bg-white border-x border-line relative">
+          <div className="flex flex-col min-h-full max-w-[750px] mx-auto border-x border-x-gray-200 relative">
             <main className="flex-grow">{children}</main>
             <Footer />
           </div>
